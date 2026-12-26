@@ -119,6 +119,10 @@ export default function AiPredictor() {
     return { ...simulate({ price, drift, vol, days }), price, drift, vol, samples, days }
   }, [data, months])
 
+  // Prices come from an exchange, so they need its currency: London quotes in
+  // pence, and without it 224.10p was shown as $224.10 instead of £2.24.
+  const price = (n) => money(n, 2, data?.currency)
+
   const submit = (e) => {
     e.preventDefault()
     const next = input.trim().toUpperCase()
@@ -172,7 +176,7 @@ export default function AiPredictor() {
       {model && !loading && (
         <div className="mt-6 space-y-6">
           <div className="grid gap-4 sm:grid-cols-4">
-            <Stat label="Current price" value={money(model.price, 2)} sub={data.symbol} />
+            <Stat label="Current price" value={price(model.price)} sub={data.symbol} />
             <Stat
               label="Historical volatility"
               value={pct(model.vol * 100, 0)}
@@ -208,7 +212,7 @@ export default function AiPredictor() {
                 return (
                   <tr key={label}>
                     <Td className="font-medium text-ink-900 dark:text-white">{label}</Td>
-                    <Td>{money(value, 2)}</Td>
+                    <Td>{price(value)}</Td>
                     <Td
                       className={
                         change >= 0
@@ -225,7 +229,7 @@ export default function AiPredictor() {
             </DataTable>
             <p className="mt-4 text-sm text-ink-500 dark:text-ink-400">
               The gap between the 10th and 90th percentile is{' '}
-              {money(model.p90 - model.p10, 2)}, which is{' '}
+              {price(model.p90 - model.p10)}, which is{' '}
               {pct(((model.p90 - model.p10) / model.price) * 100, 0)} of today's price. Every one of
               those futures came from the same inputs.
             </p>
