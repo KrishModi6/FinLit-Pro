@@ -73,6 +73,10 @@ function simulate({ start, annual, mean, vol, years }) {
     worstDrawdownRun += maxDd
   }
 
+  // What a one-number calculator says: the average return, earned every year.
+  let steady = start
+  for (let y = 0; y < years; y++) steady = Math.max(0, steady * (1 + Math.max(-1, mean / 100)) + annual)
+
   finals.sort((a, b) => a - b)
   const at = (p) => finals[Math.min(finals.length - 1, Math.floor((p / 100) * finals.length))]
 
@@ -89,6 +93,8 @@ function simulate({ start, annual, mean, vol, years }) {
     lossOdds: (everBelowStart / RUNS) * 100,
     avgMaxDrawdown: (worstDrawdownRun / RUNS) * 100,
     finals,
+    steady,
+    belowSteady: (finals.filter((f) => f < steady).length / RUNS) * 100,
   }
 }
 
@@ -204,8 +210,9 @@ export default function ScenarioProjector() {
                     than about the maths.
                   </Flag>
                   <Flag level="info" title="A single average return is a bad way to plan">
-                    A calculator that returns one tidy number is showing you roughly the median line of this
-                    distribution and hiding everything either side of it. The spread is the real answer.
+                    A calculator that returns one tidy number assumes you earn the average return every
+                    single year. With these inputs it would say {money(sim.steady)}, and{' '}
+                    {pct(sim.belowSteady, 0)} of the runs here finished below that. The spread is the real answer.
                   </Flag>
                   <Flag level="bad" title="This model is friendlier than reality">
                     Normal distributions understate how often extreme years happen. Real markets crash harder
